@@ -1,54 +1,98 @@
-import React from 'react';
-import { View, Text, StyleSheet, Pressable, Alert } from 'react-native';
+
+import React from "react";
+import { NavigationContainer } from "@react-navigation/native";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+
+import HomeScreen from "./screens/HomeScreen";
+import ProductScreen from "./screens/ProductScreen";
+import TransactionScreen from "./screens/TransactionScreen";
+import ProfileScreen from "./screens/ProfileScreen";
+
+const Tab = createBottomTabNavigator();
 
 export default function App() {
-  const handlePress = () => {
-    Alert.alert('Mobile Warehouse', 'Project berhasil dijalankan!');
-  };
-
   return (
-    <View style={styles.container}>
-      <Text style={styles.icon}>🎀</Text>
-      <Text style={styles.title}>Mobile Warehouse</Text>
-      <Text style={styles.subtitle}>Management System</Text>
-      <Text style={styles.company}>Blossom Beauty Warehouse</Text>
+    <NavigationContainer>
+      <Tab.Navigator
+        screenOptions={({ route }) => ({
+          headerShown: false,
 
-      <View style={styles.identity}>
-        <Text style={styles.identityText}>Nama: Tiara Khairunnisa</Text>
-        <Text style={styles.identityText}>NIM: 202413005</Text>
-        <Text style={styles.identityText}>Program Studi: Sistem Informasi</Text>
-      </View>
+          tabBarActiveTintColor: "#C98291",
+          tabBarInactiveTintColor: "#A9959A",
 
-      <Pressable style={styles.button} onPress={handlePress}>
-        <Text style={styles.buttonText}>Mulai Aplikasi</Text>
-      </Pressable>
-    </View>
+          tabBarStyle: {
+            backgroundColor: "#FFFFFF",
+            height: 65,
+            paddingTop: 8,
+            paddingBottom: 8,
+            borderTopColor: "#F0DDE1",
+            elevation: 8,
+          },
+
+          tabBarLabelStyle: {
+            fontSize: 10,
+            fontWeight: "700",
+          },
+
+          tabBarIcon: ({ focused }) => {
+            let iconName;
+
+            if (route.name === "Home") {
+              iconName = "🏠";
+            } else if (route.name === "Barang") {
+              iconName = "📦";
+            } else if (route.name === "Transaksi") {
+              iconName = "🔄";
+            } else if (route.name === "Profil") {
+              iconName = "👤";
+            }
+
+            return (
+              <React.Fragment>
+                <TextIcon
+                  icon={iconName}
+                  focused={focused}
+                />
+              </React.Fragment>
+            );
+          },
+        })}
+      >
+        <Tab.Screen
+          name="Home"
+          component={HomeScreen}
+        />
+
+        <Tab.Screen
+          name="Barang"
+          component={ProductScreen}
+        />
+
+        <Tab.Screen
+          name="Transaksi"
+          component={TransactionScreen}
+        />
+
+        <Tab.Screen
+          name="Profil"
+          component={ProfileScreen}
+        />
+      </Tab.Navigator>
+    </NavigationContainer>
   );
 }
 
-const PRIMARY = '#db2777';
+function TextIcon({ icon, focused }) {
+  const { Text } = require("react-native");
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fdf2f8',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-  },
-  icon: { fontSize: 64, marginBottom: 16 },
-  title: { fontSize: 28, fontWeight: '800', color: '#831843', textAlign: 'center' },
-  subtitle: { fontSize: 17, fontWeight: '600', color: PRIMARY, marginTop: 4 },
-  company: { fontSize: 15, fontWeight: '700', color: '#9d174d', marginTop: 10, marginBottom: 24 },
-  identity: { alignItems: 'center', marginBottom: 28 },
-  identityText: { fontSize: 14, color: '#831843', lineHeight: 22 },
-  button: {
-    width: '100%',
-    height: 52,
-    borderRadius: 12,
-    backgroundColor: PRIMARY,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonText: { color: '#ffffff', fontSize: 15, fontWeight: '800' },
-});
+  return (
+    <Text
+      style={{
+        fontSize: 19,
+        color: focused ? "#C98291" : "#A9959A",
+      }}
+    >
+      {icon}
+    </Text>
+  );
+}
