@@ -1,447 +1,434 @@
-
 import React, { useState } from "react";
 import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Modal,
+  FlatList,
+  Pressable,
+  Alert,
+  TextInput,
 } from "react-native";
+const products = [
+  {
+    id: "1",
+    code: "BRG001",
+    name: "Laptop Lenovo",
+    category: "Elektronik",
+    stock: 15,
+  },
+  {
+    id: "2",
+    code: "BRG002",
+    name: "Keyboard Mechanical",
+    category: "Aksesoris",
+    stock: 30,
+  },
+  {
+    id: "3",
+    code: "BRG003",
+    name: "Mouse Wireless",
+    category: "Aksesoris",
+    stock: 45,
+  },
+  {
+    id: "4",
+    code: "BRG004",
+    name: "Monitor 24 Inch",
+    category: "Elektronik",
+    stock: 12,
+  },
+  {
+    id: "5",
+    code: "BRG005",
+    name: "Printer Epson",
+    category: "Elektronik",
+    stock: 10,
+  },
+  {
+    id: "6",
+    code: "BRG006",
+    name: "Kertas A4",
+    category: "ATK",
+
+    stock: 100,
+  },
+  {
+    id: "7",
+    code: "BRG007",
+    name: "Pulpen",
+    category: "ATK",
+    stock: 150,
+  },
+  {
+    id: "8",
+    code: "BRG008",
+    name: "Flashdisk 64GB",
+    category: "Aksesoris",
+    stock: 25,
+  },
+
+  {
+    id: "9",
+    code: "BRG009",
+    name: "Mouse Pad",
+    category: "Aksesoris",
+    stock: 40,
+  },
+  {
+    id: "10",
+    code: "BRG010",
+    name: "Webcam Logitech",
+    category: "Elektronik",
+    stock: 20,
+  },
+  {
+    id: "11",
+    code: "BRG011",
+    name: "Headset Gaming",
+    category: "Aksesoris",
+    stock: 35,
+  },
+  {
+    id: "12",
+    code: "BRG012",
+    name: "Buku Tulis",
+    category: "ATK",
+    stock: 80,
+  },
+  {
+    id: "13",
+    code: "BRG013",
+    name: "Spidol",
+    category: "ATK",
+    stock: 60,
+  },
+  {
+    id: "14",
+    code: "BRG014",
+    name: "Scanner Epson",
+    category: "Elektronik",
+    stock: 8,
+  },
+  {
+    id: "15",
+    code: "BRG015",
+    name: "Kabel USB",
+    category: "Aksesoris",
+    stock: 50,
+  },
+
+{
+  id: "16",
+  code: "BRG016",
+  name: "Meja Kantor",
+  category: "Furniture",
+  stock: 12,
+},
+{
+  id: "17",
+  code: "BRG017",
+  name: "Kursi Kantor",
+  category: "Furniture",
+  stock: 20,
+},
+
+];
+
+const categories = [
+  "Semua",
+  "Elektronik",
+  "Aksesoris",
+  "ATK",
+  "Furniture",
+];
 
 export default function ProductScreen() {
-  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("Semua");
+  const filteredProducts = products.filter((item) => {
+    const keyword = search.toLowerCase();
+    const matchesSearch =
+      item.name.toLowerCase().includes(keyword) ||
+      item.code.toLowerCase().includes(keyword);
+    const matchesCategory = category === "Semua" || item.category === category;
+    return matchesSearch && matchesCategory;
+  });
+  const handleDetail = (item) => {
+    Alert.alert(
+      "Detail Barang",
+      `Kode Barang : ${item.code}\n\n` +
+        `Nama Barang : ${item.name}\n\n` +
+        `Kategori : ${item.category}\n\n` +
+        `Stok : ${item.stock}`,
+    );
+  };
+  const renderItem = ({ item }) => (
+    <Pressable style={styles.card} onPress={() => handleDetail(item)}>
+      <View style={styles.iconContainer}>
+        <Text style={styles.icon}> 📦 </Text>
+      </View>
+      <View style={styles.info}>
+        <Text style={styles.code}>{item.code}</Text>
+        <Text style={styles.name}>{item.name}</Text>
+        <Text style={styles.categoryText}>{item.category}</Text>
+      </View>
 
-  const products = [
-    {
-      id: "1",
-      code: "BRG001",
-      name: "Laptop Asus",
-      category: "Elektronik",
-      location: "Rak A1",
-      stock: 12,
-    },
-    {
-      id: "2",
-      code: "BRG002",
-      name: "Mouse Logitech",
-      category: "Aksesoris",
-      location: "Rak A2",
-      stock: 25,
-    },
-    {
-      id: "3",
-      code: "BRG003",
-      name: "Keyboard",
-      category: "Aksesoris",
-      location: "Rak A2",
-      stock: 18,
-    },
-    {
-      id: "4",
-      code: "BRG004",
-      name: "Monitor Samsung",
-      category: "Elektronik",
-      location: "Rak B1",
-      stock: 8,
-    },
-    {
-      id: "5",
-      code: "BRG005",
-      name: "Printer Epson",
-      category: "Elektronik",
-      location: "Rak B2",
-      stock: 10,
-    },
-    {
-      id: "6",
-      code: "BRG006",
-      name: "Keyboard Logitech",
-      category: "Aksesoris",
-      location: "Rak A3",
-      stock: 15,
-    },
-    {
-      id: "7",
-      code: "BRG007",
-      name: "Mouse Wireless",
-      category: "Aksesoris",
-      location: "Rak A3",
-      stock: 20,
-    },
-    {
-      id: "8",
-      code: "BRG008",
-      name: "Monitor LG",
-      category: "Elektronik",
-      location: "Rak B3",
-      stock: 8,
-    },
-    {
-      id: "9",
-      code: "BRG009",
-      name: "Kabel HDMI",
-      category: "Aksesoris",
-      location: "Rak A4",
-      stock: 25,
-    },
-  ];
-
+      <View style={styles.stockBox}>
+        <Text style={styles.stockNumber}>{item.stock}</Text>
+        <Text style={styles.stockText}>stok</Text>
+      </View>
+    </Pressable>
+  );
   return (
-    <ScrollView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Data Barang</Text>
-        <Text style={styles.subtitle}>
-          Kelola informasi persediaan gudang
+    <View style={styles.container}>
+      <Text style={styles.title}>Data Barang</Text>
+      <Text style={styles.subtitle}>Kelola inventori barang gudang</Text>
+
+      <View style={styles.searchContainer}>
+        <Text style={styles.searchIcon}> 🔍 </Text>
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Cari kode atau nama barang..."
+          placeholderTextColor="#9ca3af"
+          value={search}
+          onChangeText={setSearch}
+        />
+      </View>
+      <Text style={styles.filterTitle}>Filter Kategori</Text>
+
+      <View style={styles.categoryContainer}>
+        {categories.map((item) => (
+          <Pressable
+            key={item}
+            style={[
+              styles.categoryButton,
+              category === item && styles.categoryButtonActive,
+            ]}
+            onPress={() => setCategory(item)}
+          >
+            <Text
+              style={[
+                styles.categoryButtonText,
+                category === item && styles.categoryButtonTextActive,
+              ]}
+            >
+              {item}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <View style={styles.resultContainer}>
+        <Text style={styles.resultText}>
+          {filteredProducts.length} barang ditemukan
         </Text>
+        {search.length > 0 && (
+          <Text style={styles.searchResult}>Pencarian: "{search}"</Text>
+        )}
       </View>
-
-      <View style={styles.summaryCard}>
-        <View>
-          <Text style={styles.summaryLabel}>Total Jenis Barang</Text>
-          <Text style={styles.summaryNumber}>{products.length}</Text>
-        </View>
-        <View style={styles.summaryIcon}>
-          <Text style={styles.icon}>📦</Text>
-        </View>
-      </View>
-
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Daftar Barang</Text>
-        <Text style={styles.sectionCount}>9 Barang</Text>
-      </View>
-
-      {products.map((item) => (
-        <TouchableOpacity
-          key={item.id}
-          style={styles.productCard}
-          activeOpacity={0.7}
-          onPress={() => setSelectedProduct(item)}
-        >
-          <View style={styles.productIcon}>
-            <Text style={styles.productEmoji}>📦</Text>
+      <FlatList
+        data={filteredProducts}
+        keyExtractor={(item) => item.id}
+        renderItem={renderItem}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingBottom: 30,
+        }}
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyIcon}>📦</Text>
+            <Text style={styles.emptyTitle}>Barang tidak ditemukan</Text>
+            <Text style={styles.emptyText}>
+              Coba gunakan kata kunci atau kategori yang berbeda.
+            </Text>
           </View>
-
-          <View style={styles.productInfo}>
-            <Text style={styles.productName}>{item.name}</Text>
-            <Text style={styles.productCode}>{item.code}</Text>
-            <Text style={styles.productCategory}>{item.category}</Text>
-          </View>
-
-          <View style={styles.stockContainer}>
-            <Text style={styles.stockNumber}>{item.stock}</Text>
-            <Text style={styles.stockLabel}>Stok</Text>
-          </View>
-        </TouchableOpacity>
-      ))}
-
-      <Modal
-        visible={selectedProduct !== null}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setSelectedProduct(null)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            {selectedProduct && (
-              <>
-                <View style={styles.modalHeader}>
-                  <Text style={styles.modalTitle}>Detail Barang</Text>
-                  <TouchableOpacity
-                    onPress={() => setSelectedProduct(null)}
-                  >
-                    <Text style={styles.closeIcon}>✕</Text>
-                  </TouchableOpacity>
-                </View>
-
-                <View style={styles.modalProductIcon}>
-                  <Text style={styles.modalEmoji}>📦</Text>
-                </View>
-
-                <Text style={styles.modalProductName}>
-                  {selectedProduct.name}
-                </Text>
-                <Text style={styles.modalCode}>
-                  {selectedProduct.code}
-                </Text>
-
-                <View style={styles.detailList}>
-                  <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Kategori</Text>
-                    <Text style={styles.detailValue}>
-                      {selectedProduct.category}
-                    </Text>
-                  </View>
-
-                  <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Lokasi</Text>
-                    <Text style={styles.detailValue}>
-                      {selectedProduct.location}
-                    </Text>
-                  </View>
-
-                  <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Jumlah Stok</Text>
-                    <Text style={styles.detailValue}>
-                      {selectedProduct.stock} Unit
-                    </Text>
-                  </View>
-                </View>
-
-                <TouchableOpacity
-                  style={styles.closeButton}
-                  onPress={() => setSelectedProduct(null)}
-                >
-                  <Text style={styles.closeButtonText}>Tutup</Text>
-                </TouchableOpacity>
-              </>
-            )}
-          </View>
-        </View>
-      </Modal>
-    </ScrollView>
+        }
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+
   container: {
     flex: 1,
-    backgroundColor: "#FFF9F7",
+    backgroundColor: "#FAF6F2",
     paddingHorizontal: 20,
-  },
-
-  header: {
-    marginTop: 30,
-    marginBottom: 23,
+    paddingTop: 55,
   },
 
   title: {
-    fontSize: 27,
-    fontWeight: "bold",
-    color: "#49343A",
+    fontSize: 28,
+    fontWeight: "800",
+    color: "#654B4B",
   },
 
   subtitle: {
     fontSize: 13,
-    color: "#8E7B80",
-    marginTop: 6,
+    color: "#9B8580",
+    marginTop: 5,
+    marginBottom: 18,
   },
 
-  summaryCard: {
-    backgroundColor: "#F6E3E6",
-    borderRadius: 18,
-    padding: 19,
+  searchContainer: {
+    height: 50,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 27,
+    paddingHorizontal: 15,
+    marginBottom: 18,
   },
 
-  summaryLabel: {
+  searchIcon: {
+    fontSize: 18,
+    marginRight: 10,
+  },
+
+  searchInput: {
+    flex: 1,
     fontSize: 13,
-    color: "#8E626C",
+    color: "#654B4B",
   },
 
-  summaryNumber: {
-    fontSize: 30,
-    fontWeight: "bold",
-    color: "#49343A",
-    marginTop: 5,
+  filterTitle: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: "#654B4B",
+    marginBottom: 10,
   },
 
-  summaryIcon: {
-    width: 53,
-    height: 53,
-    borderRadius: 16,
+  categoryContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginBottom: 15,
+  },
+
+  categoryButton: {
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    borderRadius: 20,
     backgroundColor: "#FFFFFF",
+  },
+
+  categoryButtonActive: {
+    backgroundColor: "#D99A9F",
+  },
+
+  categoryButtonText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#9B8580",
+  },
+
+  categoryButtonTextActive: {
+    color: "#FFFFFF",
+  },
+
+  resultContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+
+  resultText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#654B4B",
+  },
+
+  searchResult: {
+    fontSize: 11,
+    color: "#BD777F",
+  },
+
+  card: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 15,
+    marginBottom: 12,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  iconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: "#F8E9E7",
     alignItems: "center",
     justifyContent: "center",
   },
 
   icon: {
-    fontSize: 26,
+    fontSize: 24,
   },
 
-  sectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 13,
-  },
-
-  sectionTitle: {
-    fontSize: 17,
-    fontWeight: "bold",
-    color: "#49343A",
-  },
-
-  sectionCount: {
-    fontSize: 12,
-    color: "#8E7B80",
-  },
-
-  productCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 17,
-    padding: 14,
-    marginBottom: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#F3E8E8",
-  },
-
-  productIcon: {
-    width: 49,
-    height: 49,
-    borderRadius: 14,
-    backgroundColor: "#F6E3E6",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  productEmoji: {
-    fontSize: 23,
-  },
-
-  productInfo: {
+  info: {
     flex: 1,
     marginLeft: 13,
   },
 
-  productName: {
-    fontSize: 14,
-    fontWeight: "bold",
-    color: "#49343A",
-  },
-
-  productCode: {
-    fontSize: 11,
-    color: "#A18D92",
-    marginTop: 4,
-  },
-
-  productCategory: {
-    fontSize: 11,
-    color: "#C98291",
-    marginTop: 3,
-  },
-
-  stockContainer: {
-    alignItems: "center",
-    minWidth: 43,
-    marginLeft: 5,
-  },
-
-  stockNumber: {
-    fontSize: 19,
-    fontWeight: "bold",
-    color: "#C98291",
-  },
-
-  stockLabel: {
+  code: {
     fontSize: 10,
-    color: "#8E7B80",
+    fontWeight: "700",
+    color: "#BD777F",
+  },
+
+  name: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: "#654B4B",
     marginTop: 2,
   },
 
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(50,30,35,0.4)",
-    justifyContent: "center",
+  categoryText: {
+    fontSize: 11,
+    color: "#9B8580",
+    marginTop: 3,
+  },
+
+  stockBox: {
     alignItems: "center",
-    padding: 22,
+    marginLeft: 10,
   },
 
-  modalCard: {
-    width: "100%",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 22,
-    padding: 22,
+  stockNumber: {
+    fontSize: 20,
+    fontWeight: "800",
+    color: "#BD777F",
   },
 
-  modalHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+  stockText: {
+    fontSize: 10,
+    color: "#9B8580",
+  },
+
+  emptyContainer: {
     alignItems: "center",
+    paddingTop: 60,
+    paddingHorizontal: 30,
   },
 
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#49343A",
+  emptyIcon: {
+    fontSize: 50,
+    marginBottom: 15,
   },
 
-  closeIcon: {
-    fontSize: 19,
-    color: "#8E7B80",
-    padding: 4,
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: "#654B4B",
   },
 
-  modalProductIcon: {
-    width: 65,
-    height: 65,
-    borderRadius: 20,
-    backgroundColor: "#F6E3E6",
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "center",
-    marginTop: 22,
-  },
-
-  modalEmoji: {
-    fontSize: 30,
-  },
-
-  modalProductName: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#49343A",
-    textAlign: "center",
-    marginTop: 13,
-  },
-
-  modalCode: {
-    fontSize: 12,
-    color: "#A18D92",
-    textAlign: "center",
-    marginTop: 5,
-  },
-
-  detailList: {
-    marginTop: 23,
-  },
-
-  detailRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 13,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F3E8E8",
-  },
-
-  detailLabel: {
+  emptyText: {
     fontSize: 13,
-    color: "#8E7B80",
+    color: "#9B8580",
+    textAlign: "center",
+    lineHeight: 20,
+    marginTop: 7,
   },
 
-  detailValue: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#49343A",
-  },
-
-  closeButton: {
-    backgroundColor: "#C98291",
-    borderRadius: 13,
-    padding: 14,
-    alignItems: "center",
-    marginTop: 24,
-  },
-
-  closeButtonText: {
-    fontSize: 14,
-    fontWeight: "bold",
-    color: "#FFFFFF",
-  },
 });
