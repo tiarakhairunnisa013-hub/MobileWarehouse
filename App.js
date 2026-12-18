@@ -22,9 +22,7 @@ export default function App() {
 
           tabBarStyle: {
             backgroundColor: "#FFFFFF",
-            height: 65,
             paddingTop: 8,
-            paddingBottom: 8,
             borderTopColor: "#F0DDE1",
             elevation: 8,
           },
