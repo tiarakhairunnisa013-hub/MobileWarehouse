@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   View,
   Text,
@@ -21,6 +23,42 @@ const C = {
 
 export default function HomeScreen() {
   const [notificationVisible, setNotificationVisible] = useState(false);
+  const [products, setProducts] = useState([]);
+  const [transactions, setTransactions] = useState([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const loadDashboard = async () => {
+        try {
+          const productData = await AsyncStorage.getItem(
+            "@mobile_warehouse_products",
+          );
+          const transactionData = await AsyncStorage.getItem(
+            "@mobile_warehouse_transactions",
+          );
+
+          setProducts(productData ? JSON.parse(productData) : []);
+          setTransactions(transactionData ? JSON.parse(transactionData) : []);
+        } catch (error) {
+          console.log("Gagal mengambil data dashboard:", error);
+        }
+      };
+
+      loadDashboard();
+    }, []),
+  );
+
+  const totalBarang = products.length;
+  const totalStok = products.reduce(
+    (total, item) => total + Number(item.stock || 0),
+    0,
+  );
+  const totalMasuk = transactions.filter(
+    (item) => item.type === "Masuk",
+  ).length;
+  const totalKeluar = transactions.filter(
+    (item) => item.type === "Keluar",
+  ).length;
 
   const menuItems = [
     { icon: "📋", title: "Data Barang", desc: "Lihat persediaan" },
@@ -67,19 +105,25 @@ export default function HomeScreen() {
         <View style={styles.statsContainer}>
           <View style={styles.statCard}>
             <Text style={styles.statIcon}>📦</Text>
-            <Text style={styles.statNumber}>150</Text>
+            <Text style={styles.statNumber}>{totalBarang}</Text>
             <Text style={styles.statLabel}>Total Barang</Text>
           </View>
 
           <View style={styles.statCard}>
+            <Text style={styles.statIcon}>📊</Text>
+            <Text style={styles.statNumber}>{totalStok}</Text>
+            <Text style={styles.statLabel}>Total Stok</Text>
+          </View>
+
+          <View style={styles.statCard}>
             <Text style={styles.statIcon}>📥</Text>
-            <Text style={styles.statNumber}>42</Text>
+            <Text style={styles.statNumber}>{totalMasuk}</Text>
             <Text style={styles.statLabel}>Barang Masuk</Text>
           </View>
 
           <View style={styles.statCard}>
             <Text style={styles.statIcon}>📤</Text>
-            <Text style={styles.statNumber}>27</Text>
+            <Text style={styles.statNumber}>{totalKeluar}</Text>
             <Text style={styles.statLabel}>Barang Keluar</Text>
           </View>
         </View>
@@ -212,17 +256,19 @@ const styles = StyleSheet.create({
   today: { color: "#A9959A", fontSize: 10, marginBottom: 14 },
   statsContainer: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     marginBottom: 25,
   },
   statCard: {
-    width: "31.5%",
+    width: "48.5%",
     backgroundColor: C.soft2,
     borderRadius: 17,
     minHeight: 106,
     paddingVertical: 13,
     alignItems: "center",
     justifyContent: "center",
+    marginBottom: 10,
   },
   statIcon: { fontSize: 21, marginBottom: 6 },
   statNumber: { color: C.dark, fontSize: 18, fontWeight: "800" },

@@ -1,5 +1,11 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+} from "react-native";
 
 const C = {
   bg: "#FFF9F7",
@@ -11,7 +17,7 @@ const C = {
   line: "#F0DDE1",
 };
 
-export default function ProfileScreen() {
+export default function ProfileScreen({ onLogout }) {
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.profileHeader}>
@@ -50,6 +56,10 @@ export default function ProfileScreen() {
           React Native yang dikembangkan secara bertahap.
         </Text>
       </View>
+
+      <TouchableOpacity style={styles.logoutButton} onPress={onLogout}>
+        <Text style={styles.logoutText}>Logout</Text>
+      </TouchableOpacity>
     </ScrollView>
   );
 }
@@ -128,5 +138,17 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 20,
     color: C.muted,
+  },
+  logoutButton: {
+    backgroundColor: C.primary,
+    padding: 15,
+    borderRadius: 12,
+    alignItems: "center",
+    marginBottom: 30,
+  },
+  logoutText: {
+    color: C.white,
+    fontSize: 14,
+    fontWeight: "700",
   },
 });
